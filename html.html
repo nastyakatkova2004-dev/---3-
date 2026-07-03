@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Слайдер изображений - Мои фото</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .slider-card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 24px;
+            box-shadow: 0 25px 45px rgba(0, 0, 0, 0.3);
+            padding: 20px;
+            max-width: 750px;
+            width: 100%;
+        }
+
+        .slider-title {
+            text-align: center;
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 1.5rem;
+        }
+
+        .image-container {
+            background: #f0f0f0;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+            margin-bottom: 20px;
+            min-height: 400px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .slider-image {
+            width: 100%;
+            height: 400px;
+            object-fit: cover;
+            display: block;
+        }
+
+        .info-panel {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: white;
+            padding: 12px 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .counter {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #764ba2;
+        }
+
+        .badge {
+            background: #667eea;
+            color: white;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+        }
+
+        .buttons-container {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+        }
+
+        .slider-btn {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border: none;
+            padding: 12px 30px;
+            font-size: 1rem;
+            font-weight: 600;
+            color: white;
+            border-radius: 40px;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            font-family: inherit;
+        }
+
+        .slider-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        .slider-btn:active {
+            transform: scale(0.98);
+        }
+
+        @media (max-width: 600px) {
+            .slider-image {
+                height: 250px;
+            }
+            .slider-btn {
+                padding: 8px 20px;
+                font-size: 0.9rem;
+            }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .slider-image {
+            animation: fadeIn 0.3s ease;
+        }
+    </style>
+</head>
+<body>
+
+<div class="slider-card">
+    <div class="slider-title">
+        📷Фото собак
+    </div>
+
+    <div class="image-container">
+        <img id="sliderImage" class="slider-image" alt="Слайд">
+    </div>
+
+    <div class="info-panel">
+        <div class="badge">Фотоальбом</div>
+        <div class="counter" id="imageCounter">
+            📸 <span id="currentIndex">1</span> / <span id="totalCount">0</span>
+        </div>
+    </div>
+
+    <div class="buttons-container">
+        <button id="prevBtn" class="slider-btn">◀ НАЗАД</button>
+        <button id="nextBtn" class="slider-btn">ВПЕРЕД ▶</button>
+    </div>
+</div>
+
+<script>
+    // ✅ ИСПРАВЛЕННЫЕ ПУТИ (относительные)
+    // Ваши фото должны лежать в папке "images" рядом с HTML файлом
+    const images = [
+        "images/in-out-russian-dog-breeds.jpg",
+        "images/square_1280_bbeb494223c4687b6889d0fa6bf8d4bc.jpg",
+        "images/Служебные породы собак 1.jpg",
+        "images/японские_породы_1.jpg"
+    ];
+    
+    // Запасное изображение на случай ошибки
+    const fallbackImage = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='700' height='400'%3E%3Crect width='700' height='400' fill='%23667eea'/%3E%3Ctext x='350' y='200' text-anchor='middle' fill='white' font-size='20'%3E⚠️ Фото не загрузилось%3C/text%3E%3C/svg%3E";
+    
+    let currentIndex = 0;
+    const total = images.length;
+    
+    const sliderImage = document.getElementById('sliderImage');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const currentSpan = document.getElementById('currentIndex');
+    const totalSpan = document.getElementById('totalCount');
+    
+    // Функция обновления изображения
+    function updateImage() {
+        currentSpan.textContent = currentIndex + 1;
+        totalSpan.textContent = total;
+        
+        // Устанавливаем новое изображение
+        sliderImage.src = images[currentIndex];
+        
+        // Обработчик ошибки загрузки
+        sliderImage.onerror = function() {
+            console.warn(`Не загрузилось изображение ${currentIndex + 1}`);
+            this.src = fallbackImage;
+        };
+    }
+    
+    // Функции навигации с зацикливанием
+    function nextImage() {
+        currentIndex = (currentIndex + 1) % total;
+        updateImage();
+    }
+    
+    function prevImage() {
+        currentIndex = (currentIndex - 1 + total) % total;
+        updateImage();
+    }
+    
+    // Инициализация
+    function init() {
+        totalSpan.textContent = total;
+        updateImage();
+        
+        // Добавляем обработчики
+        prevBtn.addEventListener('click', prevImage);
+        nextBtn.addEventListener('click', nextImage);
+        
+        // Управление с клавиатуры
+        window.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowLeft') {
+                prevImage();
+                e.preventDefault();
+            } else if (e.key === 'ArrowRight') {
+                nextImage();
+                e.preventDefault();
+            }
+        });
+    }
+    
+    // Запускаем после загрузки страницы
+    init();
+</script>
+</body>
+</html>
